@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAMBAVAN.EXE — Dynamic Storyboard Reference Board</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --card: #121214;
+      --border: #222226;
+      --text: #e8e8ea;
+      --muted: #8a8a92;
+      --accent: #1FB5AB;
+      --saffron: #FF8C1A;
+      --gold: #FFC94D;
+      --ocean: #0A4A7A;
+      --neon: #2A6BFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 80px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0 28px;
+    }
+
+    button, .btn {
+      background: #1c1c1f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:hover, .btn:hover {
+      background: #2a2a2e;
+      border-color: #444;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #041a18;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover { filter: brightness(1.1); }
+
+    /* PALETTES */
+    .palettes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+
+    .palette-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .palette-card h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swatch {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 2px solid #333;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .swatch input[type="color"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hexes {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    /* SECTIONS */
+    section {
+      margin-bottom: 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .section-header span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* GRIDS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .grid.locations {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: #3a3a40; }
+
+    .card-image {
+      aspect-ratio: 1;
+      background: #0e0e10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-image.locations {
+      aspect-ratio: 16/9;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-image .placeholder {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 12px;
+      line-height: 1.3;
+    }
+
+    .upload-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+      cursor: pointer;
+    }
+
+    .card-image:hover .upload-overlay { opacity: 1; }
+
+    .upload-overlay span {
+      background: #fff;
+      color: #000;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 10px 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-body input, .card-body textarea {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      width: 100%;
+      resize: none;
+    }
+
+    .card-body input.name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .card-body input.meta, .card-body textarea.mannerism {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-body textarea.mannerism {
+      min-height: 36px;
+      line-height: 1.3;
+    }
+
+    .card-body input:focus, .card-body textarea:focus {
+      outline: 1px solid #333;
+      border-radius: 4px;
+    }
+
+    /* MASTER PROMPT */
+    .master-prompt {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 40px;
+    }
+
+    .master-prompt h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .master-prompt textarea {
+      width: 100%;
+      min-height: 110px;
+      background: #0e0e10;
+      border: 1px solid #2a2a2e;
+      border-radius: 8px;
+      color: var(--text);
+      padding: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ORIGINAL REFERENCE */
+    .original-ref {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .original-ref img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 60px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* UTILS */
+    .hidden { display: none !important; }
+    .remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.7);
+      border: none;
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 5;
+    }
+    .card:hover .remove-btn { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .grid.locations { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 contenteditable="true" id="boardTitle">JAMBAVAN.EXE — STORYBOARD REFERENCE BOARD</h1>
+    <p>Character sketches · Locations · Props · Palettes · Dynamic AI filmmaking reference</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="primary" onclick="saveBoard()">Save Board</button>
+    <button onclick="loadBoard()">Load Saved</button>
+    <button onclick="exportJSON()">Export JSON</button>
+    <button onclick="window.print()">Print / PDF</button>
+    <button onclick="resetBoard()">Reset to Defaults</button>
+  </div>
+
+  <!-- PALETTES -->
+  <div class="palettes" id="palettes">
+    <div class="palette-card" data-id="everyday">
+      <h3>Everyday life</h3>
+      <div class="swatches">
+        <div class="swatch" style="background:#F7E9A0">
+          <input type="color" value="#F7E9A0" data-role="c1" onchange="updatePalette(this)">
+        </div>
+        <div class="swatch" style="background:#1FB5AB">
+          <input type="color" value="#1FB5AB" data-role="c2" onchange="updatePalette(this)">
+        </div>
+      </div>
+      <div class="hexes"><span class="h1">#F7E9A0</span> · <span class="h2">#1FB5AB</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">pale yellow + teal</div>
+    </div>
+
+    <div class="palette-card" data-id="supernatural">
+      <h3>Supernatural</h3>
+      <div class="swatches">
+        <div class="swatch" style="background:#0A0A0A">
+          <input type="color" value="#0A0A0A" data-role="c1" onchange="updatePalette(this)">
+        </div>
+        <div class="swatch" style="background:#FF8C1A">
+          <input type="color" value="#FF8C1A" data-role="c2" onchange="updatePalette(this)">
+        </div>
+      </div>
+      <div class="hexes"><span class="h1">#0A0A0A</span> · <span class="h2">#FF8C1A</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">black + saffron</div>
+    </div>
+
+    <div class="palette-card" data-id="flashback">
+      <h3>Flashback</h3>
+      <div class="swatches">
+        <div class="swatch" style="background:#FFC94D">
+          <input type="color" value="#FFC94D" data-role="c1" onchange="updatePalette(this)">
+        </div>
+        <div class="swatch" style="background:#0A4A7A">
+          <input type="color" value="#0A4A7A" data-role="c2" onchange="updatePalette(this)">
+        </div>
+      </div>
+      <div class="hexes"><span class="h1">#FFC94D</span> · <span class="h2">#0A4A7A</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">gold + ocean blue</div>
+    </div>
+
+    <div class="palette-card" data-id="phone">
+      <h3>Phone notifications</h3>
+      <div class="swatches">
+        <div class="swatch" style="background:#2A6BFF">
+          <input type="color" value="#2A6BFF" data-role="c1" onchange="updatePalette(this)">
+        </div>
+        <div class="swatch" style="background:#4DA6FF">
+          <input type="color" value="#4DA6FF" data-role="c2" onchange="updatePalette(this)">
+        </div>
+      </div>
+      <div class="hexes"><span class="h1">#2A6BFF</span> · <span class="h2">#4DA6FF</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">neon blue</div>
+    </div>
+  </div>
+
+  <!-- MASTER PROMPT -->
+  <div class="master-prompt">
+    <h2>MASTER PROMPT LINE (start every prompt with this)</h2>
+    <textarea id="masterPrompt">Photorealistic cinematic still, Kerala, India, 16:9, natural skin texture, shallow depth of field, no text, no logos, no subtitles, no watermark. Then add: [palette tag] + [shot size] + [character descriptor + action] + [location] + [light]. Flashback characters (Jambavan, Hanuman, Angada, warriors) must be human, never monkeys.
+
+Use approved character-sheet images as references in every later prompt to keep faces and clothes consistent.</textarea>
+    <div class="prompt-actions">
+      <button class="primary" onclick="copyPrompt()">Copy Master Prompt</button>
+      <button onclick="document.getElementById('masterPrompt').value = defaultPrompt; saveBoard();">Reset Prompt</button>
+    </div>
+  </div>
+
+  <!-- CHARACTERS -->
+  <section>
+    <div class="section-header">
+      <h2>1. CHARACTER SKETCHES <span>(front view · signature mannerism)</span></h2>
+      <button onclick="addCard('characters')">+ Add Character</button>
+    </div>
+    <div class="grid" id="characters"></div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section>
+    <div class="section-header">
+      <h2>2. LOCATION FRAMES <span>(wide establishing shots)</span></h2>
+      <button onclick="addCard('locations')">+ Add Location</button>
+    </div>
+    <div class="grid locations" id="locations"></div>
+  </section>
+
+  <!-- PROPS -->
+  <section>
+    <div class="section-header">
+      <h2>3. KEY PROPS</h2>
+      <button onclick="addCard('props')">+ Add Prop</button>
+    </div>
+    <div class="grid" id="props"></div>
+  </section>
+
+  <!-- ORIGINAL REFERENCE -->
+  <div class="original-ref">
+    <h3 style="margin-bottom:12px;color:var(--muted);font-size:0.9rem">How to use</h3>
+    <p style="font-size:0.85rem;color:var(--muted);max-width:640px;margin:0 auto;line-height:1.5">
+      All cards start as upload placeholders. Generate photoreal character / location / prop plates with the Master Prompt above (Flux, SD3, Kling, Runway, etc.), then click any card and upload the image. Data is saved in your browser. Export JSON to back up or share the board state.
+    </p>
+  </div>
+
+  <footer>
+    Dynamic Storyboard Reference Board · Built for AI filmmaking consistency · Local-first · Data stays in your browser
+  </footer>
+
+  <script>
+    const defaultPrompt = `Photorealistic cinematic still, Kerala, India, 16:9, natural skin texture, shallow depth of field, no text, no logos, no subtitles, no watermark. Then add: [palette tag] + [shot size] + [character descriptor + action] + [location] + [light]. Flashback characters (Jambavan, Hanuman, Angada, warriors) must be human, never monkeys.
+
+Use approved character-sheet images as references in every later prompt to keep faces and clothes consistent.`;
+
+    // Default data from the original board
+    const defaults = {
+      characters: [
+        { name: "Arjun Menon", meta: "28, QA engineer", mannerism: "Mannerism: taps with two fingers", palette: "everyday" },
+        { name: "Hanu", meta: "26, freelance engineer", mannerism: "Mannerism: sleeves over fingers, hunched", palette: "everyday" },
+        { name: "Leela Menon", meta: "mother, Thrissur", mannerism: "Mannerism: stirs tea, says \"Hum\"", palette: "everyday" },
+        { name: "Rohith", meta: "team lead", mannerism: "Mannerism: clicks pen twice, turns ring", palette: "everyday" },
+        { name: "Ravi Anand", meta: "DASHA founder", mannerism: "Mannerism: pauses 2 s, counts to ten", palette: "everyday" },
+        { name: "Krishnan Thirumeni", meta: "elderly temple priest", mannerism: "Mannerism: limps, watches the lamp", palette: "everyday" },
+        { name: "Shaji", meta: "Kochi auto driver", mannerism: "Mannerism: slaps dashboard, hums", palette: "everyday" },
+        { name: "Sreedharan Sir", meta: "retired professor", mannerism: "Mannerism: wipes glasses on shirt", palette: "everyday" },
+        { name: "Jambavan", meta: "elderly human warrior", mannerism: "Mannerism: sits first, hand on shoulder", palette: "flashback" },
+        { name: "Hanuman (flashback)", meta: "young human warrior", mannerism: "Mannerism: looks down, rubs hand", palette: "flashback" },
+        { name: "Angada", meta: "young human warrior", mannerism: "Mannerism: paces, hand on sword hilt", palette: "flashback" }
+      ],
+      locations: [
+        { name: "Infopark bus - rainy morning", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Shared flat - Kakkanad", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Roadside tea shop", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Infopark IT office", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Kaloor Sri Rama temple", meta: "palette: black + saffron", palette: "supernatural" },
+        { name: "Flooded alley - power cut", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Ernakulam internet cafe", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Fort Kochi jetty + hostel", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Fort Kochi - Ernakulam ferry", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "DASHA glass office", meta: "palette: black + saffron", palette: "supernatural" },
+        { name: "Attic above closed bookshop", meta: "palette: pale yellow + teal", palette: "everyday" },
+        { name: "Basement server room", meta: "palette: black + saffron", palette: "supernatural" },
+        { name: "Ramayana beach at dawn", meta: "palette: gold + ocean blue", palette: "flashback" }
+      ],
+      props: [
+        { name: "Temple bell", meta: "", palette: "everyday" },
+        { name: "Brass oil lamp", meta: "", palette: "everyday" },
+        { name: "Palm-leaf manuscript", meta: "", palette: "everyday" },
+        { name: "Steel tea glass + spoon", meta: "", palette: "everyday" },
+        { name: "Phone (neon blue alert)", meta: "", palette: "phone" },
+        { name: "Yellow auto-rickshaw", meta: "", palette: "everyday" }
+      ]
+    };
+
+    let data = JSON.parse(JSON.stringify(defaults));
+
+    function createCard(type, item, index) {
+      const isLocation = type === "locations";
+      const div = document.createElement("div");
+      div.className = "card";
+      div.dataset.index = index;
+      div.dataset.type = type;
+
+      const imgClass = isLocation ? "card-image locations" : "card-image";
+      const placeholderText = item.img
+        ? ""
+        : (type === "characters" ? "Upload character plate<br>or generated image" :
+           type === "locations" ? "Upload establishing shot" : "Upload prop plate");
+
+      div.innerHTML = `
+        <div class="${imgClass}">
+          ${item.img ? `<img src="${item.img}" alt="${item.name}">` : `<div class="placeholder">${placeholderText}</div>`}
+          <div class="upload-overlay" onclick="triggerUpload(this)">
+            <span>Upload Image</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="handleUpload(this, '${type}', ${index})">
+          <button class="remove-btn" onclick="removeCard('${type}', ${index})" title="Remove">×</button>
+        </div>
+        <div class="card-body">
+          <input class="name" value="${escapeHtml(item.name)}" onchange="updateField('${type}', ${index}, 'name', this.value)" placeholder="Name">
+          <input class="meta" value="${escapeHtml(item.meta || '')}" onchange="updateField('${type}', ${index}, 'meta', this.value)" placeholder="Role / details">
+          ${type === "characters" ? `<textarea class="mannerism" onchange="updateField('${type}', ${index}, 'mannerism', this.value)" placeholder="Mannerism">${escapeHtml(item.mannerism || '')}</textarea>` : ""}
+        </div>
+      `;
+      return div;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function render() {
+      ["characters", "locations", "props"].forEach(type => {
+        const container = document.getElementById(type);
+        container.innerHTML = "";
+        data[type].forEach((item, i) => {
+          container.appendChild(createCard(type, item, i));
+        });
+      });
+    }
+
+    function updateField(type, index, field, value) {
+      data[type][index][field] = value;
+      autoSave();
+    }
+
+    function triggerUpload(el) {
+      el.parentElement.querySelector('input[type="file"]').click();
+    }
+
+    function handleUpload(input, type, index) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        data[type][index].img = e.target.result;
+        render();
+        autoSave();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addCard(type) {
+      const blank = type === "characters"
+        ? { name: "New Character", meta: "role / age", mannerism: "Mannerism: ", palette: "everyday" }
+        : type === "locations"
+        ? { name: "New Location", meta: "palette tag", palette: "everyday" }
+        : { name: "New Prop", meta: "", palette: "everyday" };
+      data[type].push(blank);
+      render();
+      autoSave();
+    }
+
+    function removeCard(type, index) {
+      if (!confirm("Remove this item?")) return;
+      data[type].splice(index, 1);
+      render();
+      autoSave();
+    }
+
+    function updatePalette(input) {
+      const card = input.closest(".palette-card");
+      const role = input.dataset.role;
+      const hex = input.value.toUpperCase();
+      input.parentElement.style.background = hex;
+      if (role === "c1") card.querySelector(".h1").textContent = hex;
+      else card.querySelector(".h2").textContent = hex;
+      autoSave();
+    }
+
+    function getPalettes() {
+      const pals = {};
+      document.querySelectorAll(".palette-card").forEach(card => {
+        const id = card.dataset.id;
+        const c1 = card.querySelector('[data-role="c1"]').value;
+        const c2 = card.querySelector('[data-role="c2"]').value;
+        pals[id] = { c1, c2 };
+      });
+      return pals;
+    }
+
+    function applyPalettes(pals) {
+      if (!pals) return;
+      Object.entries(pals).forEach(([id, colors]) => {
+        const card = document.querySelector(`.palette-card[data-id="${id}"]`);
+        if (!card) return;
+        const i1 = card.querySelector('[data-role="c1"]');
+        const i2 = card.querySelector('[data-role="c2"]');
+        i1.value = colors.c1;
+        i2.value = colors.c2;
+        i1.parentElement.style.background = colors.c1;
+        i2.parentElement.style.background = colors.c2;
+        card.querySelector(".h1").textContent = colors.c1.toUpperCase();
+        card.querySelector(".h2").textContent = colors.c2.toUpperCase();
+      });
+    }
+
+    function saveBoard() {
+      const payload = {
+        title: document.getElementById("boardTitle").innerText,
+        prompt: document.getElementById("masterPrompt").value,
+        palettes: getPalettes(),
+        data
+      };
+      localStorage.setItem("jambavan_storyboard", JSON.stringify(payload));
+      alert("Board saved to browser storage.");
+    }
+
+    function autoSave() {
+      // silent save
+      const payload = {
+        title: document.getElementById("boardTitle").innerText,
+        prompt: document.getElementById("masterPrompt").value,
+        palettes: getPalettes(),
+        data
+      };
+      localStorage.setItem("jambavan_storyboard", JSON.stringify(payload));
+    }
+
+    function loadBoard() {
+      const raw = localStorage.getItem("jambavan_storyboard");
+      if (!raw) { alert("No saved board found."); return; }
+      try {
+        const payload = JSON.parse(raw);
+        document.getElementById("boardTitle").innerText = payload.title || "JAMBAVAN.EXE — STORYBOARD REFERENCE BOARD";
+        document.getElementById("masterPrompt").value = payload.prompt || defaultPrompt;
+        data = payload.data || JSON.parse(JSON.stringify(defaults));
+        applyPalettes(payload.palettes);
+        render();
+        alert("Board loaded.");
+      } catch (e) {
+        alert("Failed to load.");
+      }
+    }
+
+    function exportJSON() {
+      const payload = {
+        title: document.getElementById("boardTitle").innerText,
+        prompt: document.getElementById("masterPrompt").value,
+        palettes: getPalettes(),
+        data
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "jambavan_storyboard.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetBoard() {
+      if (!confirm("Reset everything to the original Jambavan defaults?")) return;
+      data = JSON.parse(JSON.stringify(defaults));
+      document.getElementById("boardTitle").innerText = "JAMBAVAN.EXE — STORYBOARD REFERENCE BOARD";
+      document.getElementById("masterPrompt").value = defaultPrompt;
+      // reset colors
+      const defaultColors = {
+        everyday: { c1: "#F7E9A0", c2: "#1FB5AB" },
+        supernatural: { c1: "#0A0A0A", c2: "#FF8C1A" },
+        flashback: { c1: "#FFC94D", c2: "#0A4A7A" },
+        phone: { c1: "#2A6BFF", c2: "#4DA6FF" }
+      };
+      applyPalettes(defaultColors);
+      render();
+      localStorage.removeItem("jambavan_storyboard");
+    }
+
+    function copyPrompt() {
+      const ta = document.getElementById("masterPrompt");
+      ta.select();
+      navigator.clipboard.writeText(ta.value).then(() => {
+        alert("Master prompt copied to clipboard.");
+      });
+    }
+
+    // Init
+    render();
+    // try auto-load
+    if (localStorage.getItem("jambavan_storyboard")) {
+      // silent load on start? optional
+      // loadBoard();
+    }
+  </script>
+</body>
+</html>
